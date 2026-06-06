@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PM Checklist - ICE Co.,Ltd.</title>
+    <!-- Tailwind CSS CDN for high fidelity responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* เส้นตารางวิศวกรรมที่แสดงผลอย่างคมชัด */
+        .form-table th, .form-table td {
+            border: 1px solid #cbd5e1 !important;
+            padding: 5px 8px !important;
+            vertical-align: middle;
+        }
+        .section-header {
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        input[type="text"], input[type="date"], input[type="number"] {
+            border-bottom: 1px solid #94a3b8;
+            padding: 2px 4px;
+            transition: all 0.2s;
+            min-width: 0;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-bottom: 2px solid #10b981;
+            background-color: #f8fafc;
+        }
+        
+        select { cursor: pointer; }
+        .print-sig-container { display: none; }
+
+        /* --------------------------------------------------------------------------
+           💻 SCREEN-ONLY STYLES 
+           -------------------------------------------------------------------------- */
+        .main-container {
+            background-color: #ffffff;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-left: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            border-bottom-left-radius: 0.75rem;
+            border-bottom-right-radius: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            .main-container { padding: 1.5rem; }
+        }
+        
+        .print-page {
+            background-color: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            margin-bottom: 0;
+            height: auto;
+        }
+
+        .page-break-trigger { display: none; }
+        
+        /* --------------------------------------------------------------------------
+           🖨️ HIGH-DPI PRINT & REPORT STYLESHEET (พอดี 2 หน้า A4 เป๊ะๆ)
+           -------------------------------------------------------------------------- */
+        @page {
+            size: A4 portrait;
+            margin: 8mm 10mm;
+        }
+        @media print {
+            body, html { 
+                background-color: white !important; 
+                color: #000000 !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important;
+                font-size: 10px !important; 
+            }
+            .no-print { display: none !important; }
+            .shadow-lg, .shadow-sm { box-shadow: none !important; }
+            
+            .main-container { 
+                border: none !important; 
+                padding: 0 !important; 
+                width: 100% !important;
+                max-width: 100% !important; 
+                box-shadow: none !important;
+                background-color: transparent !important;
+            }
+            
+            tr, .avoid-break {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            
+            /* บังคับจุดขึ้นหน้าใหม่ (Hard Page Break) */
+            .page-break-trigger {
+                page-break-before: always !important;
+                break-before: page !important;
+                display: block !important;
+                height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            .print-page {
+                display: block !important;
+                height: auto !important; 
+                max-height: none !important;
+                box-sizing: border-box !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                background-color: white !important;
+            }
+
+            * {
+                overflow: visible !important;
+                -ms-overflow-style: none !important; 
+                scrollbar-width: none !important;  
+            }
+            *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+            h1, h2, h3, h4, p, span, label, td, th, input, textarea, select {
+                color: #000000 !important;
+                font-weight: bold !important;
+            }
+            
+            #systemType { display: none !important; }
+            #systemTypeOther {
+                display: block !important;
+                border: none !important;
+                background-color: transparent !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                font-weight: bold !important;
+                text-align: right !important;
+            }
+
+            .section-header {
+                background-color: #f1f5f9 !important;
+                color: #000000 !important;
+                border-color: #000000 !important;
+                padding: 2px 4px !important;
+                font-size: 11px !important;
+            }
+            .bg-emerald-50, .bg-emerald-50\/50, .bg-slate-50, .bg-blue-50\/30, .bg-indigo-50\/30, .bg-amber-50\/30 {
+                background-color: #ffffff !important;
+                border: 1px solid #000000 !important;
+            }
+            
+            .form-table th, .form-table td {
+                border: 1px solid #000000 !important;
+                padding: 2.5px 4px !important; 
+                font-size: 9.5px !important;
+            }
+            
+            select {
+                appearance: none !important; -webkit-appearance: none !important;
+                background-image: none !important; border: none !important;
+                background-color: transparent !important; padding: 0 !important;
+            }
+
+            input[type="radio"] {
+                appearance: none !important; -webkit-appearance: none !important; border: 1px solid #000000 !important;
+                width: 10px !important; height: 10px !important; border-radius: 50% !important; position: relative !important; display: inline-block !important;
+            }
+            input[type="radio"]:checked::after {
+                content: '' !important; width: 5px !important; height: 5px !important; background: #000000 !important; 
+                position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; border-radius: 50% !important;
+            }
+
+            .sig-box-trigger { display: none !important; }
+            .print-sig-container {
+                display: flex !important; width: 100% !important; height: 40px !important;
+                align-items: center !important; justify-content: center !important; margin: 0 auto !important;
+            }
+            .print-sig-img {
+                max-height: 40px !important; max-width: 130px !important; object-fit: contain !important;
+                display: block !important; margin: 0 auto !important;
+            }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.75); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px);
+        }
+        .modal.active { display: flex; }
+        .popup-canvas { touch-action: none; cursor: crosshair; background-color: #ffffff; border: 2px dashed #10b981; }
+    </style>
+</head>
+<body class="text-slate-800 p-2 sm:p-4">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[2000] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="customConfirmModal" class="modal no-print">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4 border border-slate-200">
+            <h3 class="font-bold text-lg text-slate-800 mb-2">ยืนยันการดำเนินการ</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mb-5">คุณต้องการทำรายการนี้ใช่หรือไม่?</p>
+            <div class="flex gap-3 justify-end">
+                <button id="confirmCancelBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer">ยกเลิก</button>
+                <button id="confirmOkBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md transition cursor-pointer">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- แผงควบคุมระบบงาน PM -->
+    <div class="max-w-5xl mx-auto no-print bg-emerald-950 text-white p-3 rounded-t-xl flex flex-wrap gap-3 items-center justify-between shadow-md text-xs">
+        <div class="flex items-center gap-2">
+            <span class="bg-emerald-500 text-white font-bold px-2 py-0.5 rounded text-[10px]">🟢 ONLINE</span>
+            <span class="font-bold tracking-wider text-emerald-200">ระบบบันทึกรายงาน PM : ICE Co.,Ltd.</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button onclick="saveCurrentData()" class="bg-emerald-500 hover:bg-emerald-600 px-4 py-1.5 rounded font-bold transition shadow cursor-pointer">💾 บันทึกข้อมูล</button>
+            <button onclick="triggerClearForm()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded font-medium transition cursor-pointer">🧹 ล้างฟอร์ม</button>
+            <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 px-4 py-1.5 rounded font-bold transition shadow cursor-pointer">📊 ออกรายงาน (Excel)</button>
+            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 px-4 py-1.5 rounded font-bold transition shadow cursor-pointer">🖨️ ออกรายงาน (PDF)</button>
+        </div>
+    </div>
+
+    <!-- แผงประวัติรายงานเก่าบนเครื่อง -->
+    <div class="max-w-5xl mx-auto no-print bg-slate-800 text-slate-300 p-2 flex flex-col sm:flex-row gap-2 items-center text-[11px] border-b-2 border-emerald-900 shadow-md">
+        <span class="font-bold whitespace-nowrap">📂 รายงานที่บันทึกบนเครื่อง:</span>
+        <select id="historySelect" class="bg-slate-700 border border-slate-600 rounded px-2 py-1 flex-1 text-white focus:outline-none cursor-pointer">
+            <option value="">-- เลือกโหลดรายงานเก่ามาแสดงผลหรือสั่งพิมพ์ --</option>
+        </select>
+        <button onclick="loadHistoryData()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded font-medium cursor-pointer">โหลดข้อมูล</button>
+        <button onclick="triggerClearStorage()" class="text-red-400 hover:text-red-300 ml-auto cursor-pointer">ล้างประวัติทั้งหมด</button>
+    </div>
+
+    <!-- ส่วนเนื้อหาเอกสารแบบฟอร์มหลัก -->
+    <div class="main-container max-w-5xl mx-auto">
+        
+        <!-- 📄 หน้าที่ 1 (Page 1) : ข้อมูลโครงการ + หมวด A + หมวด B -->
+        <div class="print-page">
+            <!-- ส่วนหัวฟอร์ม (Header) -->
+            <div class="w-full flex flex-row items-end justify-between border-b-2 border-emerald-700 pb-3 mb-1 print:border-b-[3px] print:border-black">
+                <!-- ฝั่งซ้าย: ชื่อบริษัท -->
+                <div class="w-1/2 text-left">
+                    <h2 class="text-base md:text-xl font-black tracking-wide text-slate-950 print:text-[20px] leading-tight">
+                        INNOVATIVE CONSULTANT<br>AND ENGINEERING CO.,LTD.
+                    </h2>
+                    <div class="w-full border-b-[4px] border-emerald-600 my-1.5 print:border-black max-w-[280px] print:max-w-[320px]"></div>
+                    <h3 class="text-[10px] md:text-sm font-bold text-slate-800 print:text-[13px]">
+                        บริษัท อินโนเวทีฟ คอนซัลแตนท์ แอนด์ เอ็นจิเนียริ่ง จำกัด
+                    </h3>
+                </div>
+
+                <!-- ฝั่งขวา: PREVENTIVE MAINTENANCE -->
+                <div class="w-1/2 text-right flex flex-col items-end">
+                    <h1 class="text-lg md:text-2xl font-black tracking-wider uppercase text-emerald-800 print:text-[24px] print:font-extrabold leading-none">
+                        PREVENTIVE MAINTENANCE
+                    </h1>
+                    <div class="mt-2 flex flex-col items-end gap-1 w-full max-w-[280px] print:max-w-[320px]">
+                        <select id="systemType" class="print:hidden text-xs md:text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded border border-emerald-200 focus:outline-none w-full text-right cursor-pointer" onchange="handleSystemTypeChange()">
+                            <option value="Negative Pressure Room">Negative Pressure Room</option>
+                            <option value="Operation Room">Operation Room</option>
+                            <option value="Cleanroom">Cleanroom</option>
+                            <option value="Other">อื่น ๆ (ระบุข้อมูลประเภทห้องเพิ่มเติม...)</option>
+                        </select>
+                        <input type="text" id="systemTypeOther" class="hidden print:block text-[10px] md:text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border-none focus:outline-none print:bg-transparent print:p-0 print:text-black w-full text-right print:text-[14px] print:mt-1" value="Negative Pressure Room" placeholder="ระบุประเภทห้อง...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- เพิ่มระยะห่าง 1 Enter ระหว่าง Header และข้อมูล Project -->
+            <div class="h-4 print:h-6 w-full block"></div>
+
+            <!-- รายละเอียดโครงการ/ลูกค้า -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-[9px] sm:text-[10.5px] mb-2 p-1.5 bg-slate-50 rounded-md border border-slate-200 print:bg-transparent print:border-black">
+                <div class="space-y-1.5">
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[70px] text-slate-700 print:text-black">Project :</span><input type="text" id="project" class="flex-1 bg-transparent font-medium px-1" value="Maintenance Negative Pressure"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[70px] text-slate-700 print:text-black">Customer :</span><input type="text" id="customer" class="flex-1 bg-transparent font-medium px-1" value="RAJTHANEE HOSPITAL"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[70px] text-slate-700 print:text-black">Location :</span><input type="text" id="location" class="flex-1 bg-transparent font-medium px-1" value="Negative Pressure Room 606"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[70px] text-slate-700 print:text-black">ครั้งที่ (No.) :</span><input type="text" id="timeCount" class="w-16 bg-transparent text-center font-bold" value="1"></div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[85px] text-slate-700 print:text-black">Report No :</span><input type="text" id="reportNo" class="flex-1 bg-transparent font-bold text-emerald-700 print:text-black px-1" value="RE-PM2026-01"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[85px] text-slate-700 print:text-black">Ref. Doc No :</span><input type="text" id="refDoc" class="flex-1 bg-transparent px-1" placeholder="-"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[85px] text-slate-700 print:text-black">Action Date :</span><input type="date" id="actionDate" class="flex-1 bg-transparent text-slate-800 font-medium px-1 outline-none"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[85px] text-slate-700 print:text-black">Machine Model :</span><input type="text" id="machineModel" class="flex-1 bg-transparent px-1" placeholder="ระบุรุ่นเครื่อง"></div>
+                    <div class="flex items-center"><span class="font-bold whitespace-nowrap min-w-[85px] text-slate-700 print:text-black">Series / S/N :</span><input type="text" id="series" class="flex-1 bg-transparent px-1" placeholder="ระบุซีเรียลเนมเบอร์"></div>
+                </div>
+            </div>
+
+            <!-- ตารางช่วงที่ 1: หมวด A และ หมวด B -->
+            <div class="overflow-x-auto print:overflow-visible">
+                <table class="w-full text-left border-collapse form-table text-[10px] sm:text-[10.5px] shadow-sm print:shadow-none">
+                    <thead>
+                        <tr class="bg-slate-200 text-slate-800 text-center font-bold print:bg-slate-300 print:text-black">
+                            <th class="w-[6%]">ลำดับ</th>
+                            <th class="text-left">รายการตรวจสอบ (Description)</th>
+                            <th class="w-[23%] text-center">ค่าที่วัดได้ / รายละเอียด</th>
+                            <th class="w-[6%] text-emerald-700 print:text-black">N</th>
+                            <th class="w-[6%] text-amber-600 print:text-black">AB</th>
+                            <th class="w-[6%] text-red-600 print:text-black">F</th>
+                            <th class="w-[22%] text-center">หมายเหตุ (Remark)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- หมวด A -->
+                        <tr class="section-header"><td class="text-center">A</td><td colspan="6">งานตรวจสอบทางกายภาพและความสะอาด (Visual Check & Mechanical Inspection)</td></tr>
+                        
+                        <tr>
+                            <td class="text-center font-bold">1</td>
+                            <td>ทำความสะอาดคอยล์เย็น AHU และคอยล์ร้อน CDU</td>
+                            <td class="p-0.5">
+                                <select id="val-1_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-1" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-1" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-1" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-1" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr><td class="text-center font-bold">2</td><td class="font-semibold">ทำความสะอาด / เปลี่ยน ฟิลเตอร์เครื่อง AHU</td><td class="text-center text-slate-400 text-[8px] bg-slate-50 print:text-black print:bg-transparent">ตรวจสอบย่อยด้านล่าง</td><td colspan="3" class="bg-slate-50 print:bg-transparent"></td><td><input type="text" id="rem-2" class="w-full bg-transparent text-[9px]"></td></tr>
+                        
+                        <tr>
+                            <td class="text-center text-slate-400 print:text-black">2.1</td>
+                            <td class="pl-4 text-slate-700 print:text-black">- Prefilter (กรองหยาบ)</td>
+                            <td class="p-0.5">
+                                <select id="val-2_1_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-2_1" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_1" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_1" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-2_1" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="text-center text-slate-400 print:text-black">2.2</td>
+                            <td class="pl-4 text-slate-700 print:text-black">- Medium filter (กรองละเอียดกลาง)</td>
+                            <td class="p-0.5">
+                                <select id="val-2_2_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-2_2" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_2" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_2" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-2_2" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="text-center text-slate-400 print:text-black">2.3</td>
+                            <td class="pl-4 text-slate-700 print:text-black">- Hepafilter (กรองประสิทธิภาพสูงระดับโรงพยาบาล)</td>
+                            <td class="p-0.5">
+                                <select id="val-2_3_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-2_3" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_3" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-2_3" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-2_3" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="text-center font-bold">3</td>
+                            <td>ทำความสะอาดหน้ากริดหัวจ่าย (Supply/Return/Exhaust)</td>
+                            <td class="p-0.5">
+                                <select id="val-3_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-3" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-3" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-3" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-3" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="text-center font-bold">4</td>
+                            <td>ตรวจสอบท่อหุ้มฉนวน ปลอกหุ้ม และเทปพันท่อสารทำความเย็น</td>
+                            <td class="p-0.5">
+                                <select id="val-4_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-4" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-4" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-4" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-4" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="text-center font-bold">5</td>
+                            <td>ตรวจสอบการสั่นสะเทือนและเสียงดังผิดปกติของ AHU</td>
+                            <td class="p-0.5">
+                                <select id="val-5_action" class="w-full text-center bg-slate-50 border border-slate-200 rounded py-0.5 text-[9px] font-bold text-emerald-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="" disabled selected hidden></option>
+                                    <option value="ปกติ">ปกติ</option>
+                                    <option value="ล้างแล้ว">ล้างแล้ว</option>
+                                    <option value="เปลี่ยนใหม่">เปลี่ยนใหม่</option>
+                                    <option value="ผิดปกติ">ผิดปกติ</option>
+                                    <option value="ชำรุด">ชำรุด</option>
+                                </select>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-5" value="N" class="w-3 h-3 accent-emerald-500"></td>
+                            <td class="text-center"><input type="radio" name="st-5" value="AB" class="w-3 h-3 accent-amber-500"></td>
+                            <td class="text-center"><input type="radio" name="st-5" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-5" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        
+                        <tr class="text-emerald-800 print:text-black"><td class="text-center font-bold">6</td><td>ตรวจสอบขอบยางและซีลประตูห้อง (Airtight Room Seals)</td><td class="text-center text-slate-500 font-semibold bg-emerald-50/50 print:text-black print:bg-transparent text-[9px]">เช็คซีลลมรั่ว</td><td class="text-center"><input type="radio" name="st-6" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-6" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-6" value="F" class="w-3 h-3 accent-red-500"></td><td><input type="text" id="rem-6" class="w-full text-slate-600 bg-transparent print:text-black text-[9px]" value="ป้องกันความดันรั่ว"></td></tr>
+
+                        <!-- หมวด B -->
+                        <tr class="section-header"><td class="text-center">B</td><td colspan="6">การวัดค่าพารามิเตอร์และการทำงานระบบปรับอากาศ (System Performance Measurements)</td></tr>
+                        
+                        <tr class="bg-blue-50/30 print:bg-transparent">
+                            <td class="text-center font-bold text-blue-800 print:text-black">7</td>
+                            <td class="font-semibold text-blue-900 print:text-black">วัดอุณหภูมิและความชื้นสัมพัทธ์ (Temperature & Humidity)</td>
+                            <td class="p-1">
+                                <div class="flex items-center gap-1.5 justify-center">
+                                    <div class="flex items-center gap-0.5">
+                                        <span class="text-slate-500 text-[8px] print:text-black whitespace-nowrap">Temp:</span>
+                                        <input type="text" id="val-7_temp" class="w-12 text-center font-bold border border-blue-200 rounded bg-white py-0.5 print:border-black text-[9px] print:text-[11px]" placeholder="-"> <span class="text-[8px] text-slate-500 print:text-black">°C</span>
+                                    </div>
+                                    <div class="flex items-center gap-0.5">
+                                        <span class="text-slate-500 text-[8px] print:text-black whitespace-nowrap">RH:</span>
+                                        <input type="text" id="val-7_rh" class="w-12 text-center font-bold border border-blue-200 rounded bg-white py-0.5 print:border-black text-[9px] print:text-[11px]" placeholder="-"> <span class="text-[8px] text-slate-500 print:text-black">%</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-7" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-7" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-7" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-7" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+
+                        <tr class="bg-indigo-50/30 print:bg-transparent">
+                            <td class="text-center font-bold text-indigo-800 print:text-black">8</td>
+                            <td class="font-semibold text-indigo-900 print:text-black">ตรวจเช็คอัตราการไหลภายในห้อง (Airflow Volume / Flow Rate)</td>
+                            <td class="p-1 text-center">
+                                <div class="flex flex-col items-center justify-center gap-0.5">
+                                    <button onclick="openAirflowModal()" class="no-print bg-indigo-500 hover:bg-indigo-600 text-white text-[8px] px-1.5 py-0.5 rounded shadow-sm w-full font-semibold transition cursor-pointer">➕ จัดการค่าลม (SA/RA/EA)</button>
+                                    <div id="airflow_summary_display" class="w-full text-left space-y-0.5 px-1 py-0 bg-white/75 rounded border border-indigo-100 print:border-none print:bg-transparent">
+                                        <!-- สรุปรายการค่าลม SA, RA, EA ฯลฯ -->
+                                    </div>
+                                    <!-- ซ่อนค่า Total จากหน้าฟอร์มในตารางลำดับ 8 ตามที่รีเควสท์ -->
+                                    <input type="hidden" id="val-8_airflow" value="0">
+                                </div>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-8" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-8" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-8" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-8" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+
+                        <tr class="bg-amber-50/30 print:bg-transparent">
+                            <td class="text-center font-bold text-amber-800 print:text-black">9</td>
+                            <td class="font-semibold text-amber-900 print:text-black">วัดระดับแรงดันต่างของห้อง (Room Differential Pressure)</td>
+                            <td class="p-1">
+                                <div class="flex flex-col gap-0.5 items-center justify-center">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-slate-600 text-[8px] w-8 text-right print:text-black whitespace-nowrap">จุดที่ 1:</span>
+                                        <input type="text" id="val-9_dp1" class="w-12 text-center font-bold border border-amber-300 rounded bg-white py-0 text-amber-800 print:border-black print:text-black text-[9px] print:text-[11px]" placeholder="-"> <span class="text-[8px] text-slate-500 print:text-black">Pa</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-slate-600 text-[8px] w-8 text-right print:text-black whitespace-nowrap">จุดที่ 2:</span>
+                                        <input type="text" id="val-9_dp2" class="w-12 text-center font-bold border border-amber-300 rounded bg-white py-0 text-amber-800 print:border-black print:text-black text-[9px] print:text-[11px]" placeholder="-"> <span class="text-[8px] text-slate-500 print:text-black">Pa</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-9" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-9" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-9" value="F" class="w-3 h-3 accent-red-500"></td>
+                            <td><input type="text" id="rem-9" class="w-full bg-transparent text-[9px]" value="มาตรฐานโรงพยาบาล"></td>
+                        </tr>
+
+                        <tr>
+                            <td class="text-center font-bold">10</td>
+                            <td>วัดค่าน้ำยาของเครื่องปรับอากาศ (Refrigerant Pressure)</td>
+                            <td class="p-1">
+                                <div class="flex flex-col gap-0.5">
+                                    <div class="flex items-center gap-1 justify-end"><span class="text-slate-500 text-[8px] print:text-black whitespace-nowrap">- Suction:</span><input type="text" id="val-10_1" class="w-14 text-center font-bold border border-slate-300 rounded bg-white py-0 print:border-black text-[9px] print:text-[11px]" value="135"> <span class="text-[8px] text-slate-400 print:text-black">PSI</span></div>
+                                    <div class="flex items-center gap-1 justify-end pt-0.5 border-t border-slate-200 print:border-black"><span class="text-slate-500 text-[8px] print:text-black whitespace-nowrap">- Discharge:</span><input type="text" id="val-10_2" class="w-14 text-center font-bold border border-slate-300 rounded bg-white py-0 print:border-black text-[9px] print:text-[11px]"> <span class="text-[8px] text-slate-400 print:text-black">PSI</span></div>
+                                </div>
+                            </td>
+                            <td class="text-center"><input type="radio" name="st-10" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-10" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-10" value="F" class="w-3 h-3 accent-red-500"></td><td><input type="text" id="rem-10" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        <tr><td class="text-center font-bold">11</td><td>ทดสอบการสั่งการระบบอุณหภูมิ (Thermostat Control Logic)</td><td class="text-center font-medium text-slate-500 print:text-black text-[9px]">ทดสอบ ตัด / ต่อ</td><td class="text-center"><input type="radio" name="st-11" value="N" class="w-3 h-3 accent-emerald-500"></td><td class="text-center"><input type="radio" name="st-11" value="AB" class="w-3 h-3 accent-amber-500"></td><td class="text-center"><input type="radio" name="st-11" value="F" class="w-3 h-3 accent-red-500"></td><td><input type="text" id="rem-11" class="w-full bg-transparent text-[9px]"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ✂️ บังคับขึ้นหน้าใหม่ตอนปริ้นต์ ✂️ -->
+        <div class="page-break-trigger"></div>
+
+        <!-- 📄 หน้าที่ 2 (Page 2) -->
+        <div class="print-page">
+            <div class="w-full flex items-center justify-between border-b-[2px] border-emerald-700 pb-1 mb-1 print:border-black">
+                <span class="text-[8px] font-bold text-slate-500 uppercase tracking-wider print:text-black print:text-[14px]">INNOVATIVE CONSULTANT AND ENGINEERING CO.,LTD.</span>
+                <span class="text-[8px] font-bold text-slate-500 uppercase tracking-wider print:text-black print:text-[14px]">Report No: <span id="page2ReportNo" class="text-emerald-700 print:text-black">RE-PM2026-01</span></span>
+            </div>
+
+            <!-- ตารางช่วงที่ 2: หมวด C และ หมวด D (ขยายช่องกรอกตัวเลขแล้ว) -->
+            <div class="overflow-x-auto print:overflow-visible">
+                <table class="w-full text-left border-collapse form-table text-[10px] sm:text-[10.5px] shadow-sm print:shadow-none">
+                    <thead>
+                        <tr class="bg-slate-200 text-slate-800 text-center font-bold print:bg-slate-300 print:text-black">
+                            <th class="w-[6%]">ลำดับ</th>
+                            <th class="text-left">รายการตรวจสอบ (Description)</th>
+                            <th class="w-[30%] text-center">ค่าที่วัดได้ / รายละเอียด</th>
+                            <th class="w-[30%] text-center" colspan="4">หมายเหตุ (Remark)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- หมวด C -->
+                        <tr class="section-header"><td class="text-center">C</td><td colspan="6">การวัดค่าแรงดันและกระแสไฟฟ้าเครื่อง AHU (AHU Electrical Measurement)</td></tr>
+                        <tr>
+                            <td class="text-center font-bold">12</td><td>วัดค่าแรงดันไฟฟ้าฝั่งจ่ายให้ AHU (AHU Input Voltage)</td>
+                            <td class="p-1.5">
+                                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[8px] text-slate-700 print:text-black">
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L1 - L2 V:</span><input type="text" id="val-12_1" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="370"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L2 - L3 V:</span><input type="text" id="val-12_2" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="368"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L1 - L3 V:</span><input type="text" id="val-12_3" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="372"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Ctrl Pnl V:</span><input type="text" id="val-12_4" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="216"></div>
+                                </div>
+                            </td>
+                            <td colspan="4"><input type="text" id="rem-12" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center font-bold">13</td><td>วัดค่ากระแสไฟฟ้ามอเตอร์และฮีตเตอร์ AHU (AHU Input Current)</td>
+                            <td class="p-1.5">
+                                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[8px] text-slate-700 print:text-black">
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Input L1 A:</span><input type="text" id="val-13_1" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="0.49"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Input L2 A:</span><input type="text" id="val-13_2" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Input L3 A:</span><input type="text" id="val-13_3" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Fan Motor A:</span><input type="text" id="val-13_4" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Heater A:</span><input type="text" id="val-13_5" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="8.8"></div>
+                                    <div class="flex items-center justify-between"><span class="font-medium text-emerald-700 print:text-black whitespace-nowrap">Ctrl Circuit:</span><input type="text" id="val-13_6" class="w-[70px] text-center border rounded bg-emerald-50 text-emerald-800 print:text-black print:border-black print:bg-transparent text-[9px] print:text-[11px]" value="ปกติ"></div>
+                                </div>
+                            </td>
+                            <td colspan="4"><input type="text" id="rem-13" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+
+                        <!-- หมวด D -->
+                        <tr class="section-header"><td class="text-center">D</td><td colspan="6">การวัดค่าแรงดันและกระแสไฟฟ้าเครื่องคอยล์ร้อน CDU (CDU Electrical Measurement)</td></tr>
+                        <tr>
+                            <td class="text-center font-bold">14</td><td>วัดค่าแรงดันไฟฟ้าจ่ายให้ CDU (CDU Input Voltage)</td>
+                            <td class="p-1.5">
+                                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[8px] text-slate-700 print:text-black">
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L1 - L2 V:</span><input type="text" id="val-14_1" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="380"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L2 - L3 V:</span><input type="text" id="val-14_2" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="380"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">L1 - L3 V:</span><input type="text" id="val-14_3" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="380"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Ctrl Pnl V:</span><input type="text" id="val-14_4" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]" value="220"></div>
+                                </div>
+                            </td>
+                            <td colspan="4"><input type="text" id="rem-14" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center font-bold">15</td><td>วัดกระแสคอมเพรสเซอร์และพัดลมระบายความร้อน CDU (CDU Input Current)</td>
+                            <td class="p-1.5">
+                                <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[8px] text-slate-700 print:text-black">
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Comp L1 A:</span><input type="text" id="val-15_1" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Comp L2 A:</span><input type="text" id="val-15_2" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Comp L3 A:</span><input type="text" id="val-15_3" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                    <div class="flex items-center justify-between"><span class="whitespace-nowrap">Cond Fan A:</span><input type="text" id="val-15_4" class="w-[70px] text-center font-bold border rounded bg-white print:border-black text-[9px] print:text-[11px]"></div>
+                                </div>
+                            </td>
+                            <td colspan="4"><input type="text" id="rem-15" class="w-full bg-transparent text-[9px]"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- รายละเอียดสัญลักษณ์ใต้ตาราง -->
+            <div class="text-[8px] text-slate-500 mt-0.5 flex gap-4 justify-end px-1 print:text-black">
+                <span><b class="text-emerald-600 print:text-black">N</b> = Normal / ปกติ</span>
+                <span><b class="text-amber-500 print:text-black">AB</b> = Abnormal / ไม่ปกติ</span>
+                <span><b class="text-red-500 print:text-black">F</b> = Fail / ชำรุด</span>
+            </div>
+
+            <!-- ข้อเสนอแนะเพิ่มเติม -->
+            <div class="mt-1 border border-slate-300 p-1.5 bg-slate-50 rounded-md text-[9px] sm:text-[10px] shadow-sm print:bg-transparent print:border-black avoid-break">
+                <label class="block font-bold text-slate-800 mb-0.5 print:text-black">ข้อเสนอแนะ / บันทึกการแก้ไข (Suggestions / Corrective Actions) :</label>
+                <textarea id="suggestions" rows="2" class="w-full border border-slate-300 rounded p-1 bg-white focus:outline-none focus:border-emerald-500 print:border-none print:p-0 text-[9px]" placeholder="พิมพ์บันทึกรายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+
+            <!-- โซนช่องเซ็นชื่อดิจิทัล 3 ฝ่าย -->
+            <div class="mt-2.5 grid grid-cols-3 gap-2 text-center text-[9px] sm:text-[10px] avoid-break">
+                
+                <!-- 1. ช่างผู้ปฏิบัติงาน -->
+                <div class="border border-slate-300 rounded-md p-1.5 flex flex-col justify-between bg-white shadow-sm print:border-black">
+                    <span class="font-bold text-slate-800 block border-b border-slate-100 pb-0.5 mb-1 print:border-black print:text-black text-[9px]">บำรุงรักษาโดย (Maintained By)</span>
+                    <div onclick="openSignatureModal(1)" class="sig-box-trigger w-full h-10 border border-dashed border-slate-400 bg-slate-50 rounded flex items-center justify-center cursor-pointer overflow-hidden no-print transition hover:bg-slate-100">
+                        <img id="sig-display-1" class="hidden max-h-full max-w-full">
+                        <span id="sig-hint-1" class="text-slate-500 text-[8px]">🖊️ กดเพื่อเซ็นชื่อ</span>
+                    </div>
+                    <div class="print-sig-container"><img id="sig-print-1" class="print-sig-img"></div>
+                    <div class="mt-1">
+                        <input type="text" id="signName1" class="w-full text-center bg-transparent border-none text-[9px] text-slate-800 print:text-black" placeholder="( .................................... )">
+                        <!-- แก้ไขความกว้างช่องวันที่ตรงนี้ (w-[95px]) -->
+                        <div class="mt-1 flex items-center justify-center gap-1">
+                            <span class="text-[9px] text-slate-500 print:text-black">วันที่:</span>
+                            <input type="date" id="signDate1" class="bg-transparent border-none text-slate-600 print:text-black text-[9px] w-[95px] text-center focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. ผู้ตรวจสอบ -->
+                <div class="border border-slate-300 rounded-md p-1.5 flex flex-col justify-between bg-white shadow-sm print:border-black">
+                    <span class="font-bold text-slate-800 block border-b border-slate-100 pb-0.5 mb-1 print:border-black print:text-black text-[9px]">ตรวจสอบโดย (Inspected By)</span>
+                    <div onclick="openSignatureModal(2)" class="sig-box-trigger w-full h-10 border border-dashed border-slate-400 bg-slate-50 rounded flex items-center justify-center cursor-pointer overflow-hidden no-print transition hover:bg-slate-100">
+                        <img id="sig-display-2" class="hidden max-h-full max-w-full">
+                        <span id="sig-hint-2" class="text-slate-500 text-[8px]">🖊️ กดเพื่อเซ็นชื่อ</span>
+                    </div>
+                    <div class="print-sig-container"><img id="sig-print-2" class="print-sig-img"></div>
+                    <div class="mt-1">
+                        <input type="text" id="signName2" class="w-full text-center bg-transparent border-none text-[9px] text-slate-800 print:text-black" placeholder="( .................................... )">
+                        <!-- แก้ไขความกว้างช่องวันที่ตรงนี้ (w-[95px]) -->
+                        <div class="mt-1 flex items-center justify-center gap-1">
+                            <span class="text-[9px] text-slate-500 print:text-black">วันที่:</span>
+                            <input type="date" id="signDate2" class="bg-transparent border-none text-slate-600 print:text-black text-[9px] w-[95px] text-center focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. ตัวแทนโรงพยาบาลลูกค้า -->
+                <div class="border border-emerald-200 rounded-md p-1.5 flex flex-col justify-between bg-emerald-50/50 shadow-sm print:border-black print:bg-transparent">
+                    <span class="font-bold text-emerald-900 block border-b border-emerald-200 pb-0.5 mb-0.5 print:border-black print:text-black text-[9px]">รับทราบและยินยอมรับมอบงาน</span>
+                    <input type="text" id="customerCompany" class="w-full text-center bg-transparent border-b border-dashed border-emerald-300 text-[8px] text-emerald-850 font-bold focus:outline-none focus:border-emerald-500 print:border-none print:text-black mb-1" placeholder="พิมพ์ระบุชื่อบริษัทลูกค้า...">
+                    <div onclick="openSignatureModal(3)" class="sig-box-trigger w-full h-10 border border-dashed border-emerald-400 bg-white rounded flex items-center justify-center cursor-pointer overflow-hidden no-print transition hover:bg-emerald-50">
+                        <img id="sig-display-3" class="hidden max-h-full max-w-full">
+                        <span id="sig-hint-3" class="text-emerald-600 text-[8px] font-medium">🖊️ กดเพื่อเซ็นชื่อ</span>
+                    </div>
+                    <div class="print-sig-container"><img id="sig-print-3" class="print-sig-img"></div>
+                    <div class="mt-1">
+                        <input type="text" id="signName3" class="w-full text-center bg-transparent border-none text-[9px] text-emerald-950 font-bold print:text-black" placeholder="( .................................... )">
+                        <!-- แก้ไขความกว้างช่องวันที่ตรงนี้ (w-[95px]) -->
+                        <div class="mt-1 flex items-center justify-center gap-1">
+                            <span class="text-[9px] text-emerald-700 print:text-black font-medium">วันที่:</span>
+                            <input type="date" id="signDate3" class="bg-transparent border-none text-emerald-800 print:text-black text-[9px] w-[95px] text-center focus:outline-none font-medium">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 📌 Modal 1: หน้าต่างกรอกคำนวณอัตราไหลเวียนลม -->
+    <div id="airflowModal" class="modal no-print">
+        <div class="bg-white p-5 rounded-xl shadow-2xl max-w-sm w-full mx-4 border border-indigo-200">
+            <h3 class="font-bold text-lg text-indigo-900 text-center mb-1">💨 บันทึกคำนวณอัตราไหลเวียนลม</h3>
+            <p class="text-[11px] text-slate-500 text-center mb-4">ระบุประเภทและค่าความแรงลม ระบบจะรวมค่า CFM ให้แบบเรียลไทม์</p>
+            
+            <div id="airflowInputsContainer" class="space-y-3 max-h-60 overflow-y-auto mb-4 p-1">
+                <!-- เนื้อหาช่องอินพุตจะถูกประมวลผลด้วย JS -->
+            </div>
+            
+            <button onclick="addAirflowInput()" class="w-full bg-slate-100 hover:bg-slate-200 text-indigo-700 border border-dashed border-indigo-300 py-2 rounded-lg text-xs font-bold mb-4 transition cursor-pointer">
+                + เพิ่มจุดวัดลม (Add Point)
+            </button>
+
+            <div class="bg-indigo-50 p-3 rounded-lg flex justify-between items-center mb-4 border border-indigo-100">
+                <span class="font-bold text-indigo-900 text-sm">ผลรวมทั้งหมด:</span>
+                <span class="font-bold text-indigo-700 text-lg"><span id="airflowModalTotal">0</span> <span class="text-xs">CFM</span></span>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="closeAirflowModal()" class="bg-slate-400 hover:bg-slate-500 text-white px-3 py-2 rounded-lg text-sm font-medium w-1/3 transition cursor-pointer">ยกเลิก</button>
+                <button onclick="saveAirflowModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-bold flex-1 shadow-md transition cursor-pointer">✔️ บันทึกค่าลม</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📌 Modal 2: หน้าต่างเซ็นชื่อดิจิทัลความละเอียดสูง -->
+    <div id="signatureModal" class="modal no-print">
+        <div class="bg-white p-4 rounded-xl shadow-2xl max-w-md w-full mx-4 border border-slate-200">
+            <h3 id="modalTitle" class="font-bold text-sm text-slate-800 text-center mb-3">🖊️ ลงลายมือชื่ออิเล็กทรอนิกส์</h3>
+            <div class="relative w-full overflow-hidden bg-slate-50 rounded-lg">
+                <canvas id="modalCanvas" class="popup-canvas w-full shadow-inner" style="height: 200px;" width="1600" height="800"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-400 text-center mt-2">กรุณาเซ็นชื่อด้านบนโดยลากนิ้วหรือปากกาสไตลัสช้าๆ</p>
+            <div class="flex gap-2 mt-4">
+                <button onclick="clearModalSignature()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-lg text-xs font-bold flex-1 transition cursor-pointer">ล้างหน้าจอ</button>
+                <button onclick="closeSignatureModal()" class="bg-slate-400 hover:bg-slate-500 text-white px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer">ยกเลิก</button>
+                <button onclick="saveModalSignature()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex-1 shadow-md transition cursor-pointer">✔️ ยืนยันลายเซ็น</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        const fields = ["1", "2_1", "2_2", "2_3", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
+        
+        document.getElementById('actionDate').valueAsDate = new Date();
+        [1,2,3].forEach(id => document.getElementById(`signDate${id}`).valueAsDate = new Date());
+
+        document.getElementById('reportNo').addEventListener('input', function() {
+            document.getElementById('page2ReportNo').textContent = this.value;
+        });
+
+        function handleSystemTypeChange() {
+            const selectElement = document.getElementById('systemType');
+            const otherInput = document.getElementById('systemTypeOther');
+            if (selectElement.value === 'Other') {
+                otherInput.classList.remove('hidden');
+                otherInput.value = '';
+                otherInput.focus();
+            } else {
+                otherInput.classList.add('hidden');
+                otherInput.value = selectElement.value;
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-2 p-3.5 rounded-xl shadow-xl border text-xs font-bold transition-all transform translate-y-2 opacity-0 pointer-events-auto max-w-sm ${
+                type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-300 text-slate-800'
+            }`;
+            toast.innerHTML = `<span>${type === 'success' ? '🟢' : 'ℹ️'}</span><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('opacity-0', 'translate-y-2'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirm(message, onOk) {
+            const modal = document.getElementById('customConfirmModal');
+            document.getElementById('confirmMessage').textContent = message;
+            modal.classList.add('active');
+
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+            const okBtn = document.getElementById('confirmOkBtn');
+
+            const cleanup = () => {
+                modal.classList.remove('active');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                if (typeof onOk === 'function') onOk();
+            };
+        }
+
+        // --- Airflow Module ---
+        let airflowValues = [
+            { type: 'SA', customType: '', value: '' },
+            { type: 'RA', customType: '', value: '' },
+            { type: 'EA', customType: '', value: '' }
+        ]; 
+        
+        function openAirflowModal() {
+            renderAirflowInputs();
+            document.getElementById('airflowModal').classList.add('active');
+        }
+
+        function closeAirflowModal() {
+            document.getElementById('airflowModal').classList.remove('active');
+        }
+
+        function renderAirflowInputs() {
+            const container = document.getElementById('airflowInputsContainer');
+            container.innerHTML = '';
+            let total = 0;
+
+            airflowValues.forEach((val, index) => {
+                const num = parseFloat(val.value) || 0;
+                total += num;
+
+                const row = document.createElement('div');
+                row.className = 'flex flex-col gap-1.5 bg-white border border-slate-200 p-2.5 rounded-md shadow-sm';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-500">ช่องวัดลมที่ ${index + 1}</span>
+                        <button onclick="removeAirflowInput(${index})" class="text-red-400 hover:text-red-600 font-bold px-1.5 text-xs cursor-pointer" title="ลบช่องนี้">&times; ลบจุดวัด</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select onchange="updateAirflowType(${index}, this.value)" class="bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-bold text-indigo-900 focus:outline-none w-28 cursor-pointer">
+                            <option value="SA" ${val.type === 'SA' ? 'selected' : ''}>SA (Supply Air)</option>
+                            <option value="RA" ${val.type === 'RA' ? 'selected' : ''}>RA (Return Air)</option>
+                            <option value="EA" ${val.type === 'EA' ? 'selected' : ''}>EA (Exhaust Air)</option>
+                            <option value="OA" ${val.type === 'OA' ? 'selected' : ''}>OA (Fresh Air)</option>
+                            <option value="Other" ${val.type === 'Other' ? 'selected' : ''}>อื่น ๆ (ระบุ)</option>
+                        </select>
+                        ${val.type === 'Other' ? `
+                            <input type="text" class="w-20 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-bold text-indigo-800" placeholder="ระบุประเภท" value="${val.customType || ''}" oninput="updateAirflowCustomType(${index}, this.value)">
+                        ` : ''}
+                        <input type="number" step="0.1" class="flex-1 bg-slate-50 border border-slate-300 rounded px-2 py-1 text-xs font-bold text-indigo-800 focus:outline-none focus:border-indigo-500" placeholder="ค่าลม CFM..." value="${val.value}" oninput="updateAirflowValue(${index}, this.value)">
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+            document.getElementById('airflowModalTotal').textContent = total.toFixed(1).replace(/\.0$/, '');
+        }
+
+        function updateAirflowType(index, type) { airflowValues[index].type = type; renderAirflowInputs(); }
+        function updateAirflowCustomType(index, customType) { airflowValues[index].customType = customType; }
+        function updateAirflowValue(index, value) { airflowValues[index].value = value; calculateAirflowTotal(); }
+
+        function calculateAirflowTotal() {
+            let total = 0;
+            airflowValues.forEach(v => total += (parseFloat(v.value) || 0));
+            document.getElementById('airflowModalTotal').textContent = total.toFixed(1).replace(/\.0$/, '');
+        }
+
+        function addAirflowInput() {
+            airflowValues.push({ type: 'SA', customType: '', value: '' });
+            renderAirflowInputs();
+            const container = document.getElementById('airflowInputsContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeAirflowInput(index) {
+            airflowValues.splice(index, 1);
+            renderAirflowInputs();
+        }
+
+        function renderAirflowSummaryDisplay() {
+            const container = document.getElementById('airflow_summary_display');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let activeValues = airflowValues.filter(v => v.value !== '');
+            if (activeValues.length === 0) {
+                container.innerHTML = '<span class="text-slate-400 text-[8px] italic block text-center">- ไม่มีข้อมูลลม -</span>';
+                document.getElementById('val-8_airflow').value = '0';
+                return;
+            }
+
+            let total = 0;
+            activeValues.forEach(v => {
+                const num = parseFloat(v.value) || 0;
+                total += num;
+                const typeLabel = v.type === 'Other' ? (v.customType || 'Other') : v.type;
+
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center text-[8px] text-slate-700 print:text-black font-semibold px-1 py-0 border-b border-dashed border-slate-100 last:border-none';
+                row.innerHTML = `<span>${typeLabel}:</span><span>${num} CFM</span>`;
+                container.appendChild(row);
+            });
+
+            document.getElementById('val-8_airflow').value = total.toFixed(1).replace(/\.0$/, '');
+        }
+
+        function saveAirflowModal() {
+            calculateAirflowTotal();
+            renderAirflowSummaryDisplay();
+            closeAirflowModal();
+            showToast("บันทึกคำนวณปริมาณลมรวมสำเร็จแล้ว");
+        }
+
+        // --- Signature Module ---
+        let currentSigTarget = null;
+        const sigModal = document.getElementById('signatureModal');
+        const modalCanvas = document.getElementById('modalCanvas');
+        const modalCtx = modalCanvas.getContext('2d');
+        let isDrawing = false;
+        let savedSignatures = { 1: null, 2: null, 3: null };
+        let lastX = 0, lastY = 0;
+
+        function getCanvasPos(e) {
+            const rect = modalCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (modalCanvas.width / rect.width),
+                y: (clientY - rect.top) * (modalCanvas.height / rect.height)
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getCanvasPos(e);
+            lastX = pos.x; lastY = pos.y;
+            modalCtx.strokeStyle = '#0f172a';
+            modalCtx.lineWidth = 11;
+            modalCtx.lineCap = 'round';
+            modalCtx.lineJoin = 'round';
+            modalCtx.beginPath();
+            modalCtx.moveTo(lastX, lastY);
+        }
+
+        function drawSmooth(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getCanvasPos(e);
+            const midX = (lastX + pos.x) / 2;
+            const midY = (lastY + pos.y) / 2;
+            modalCtx.quadraticCurveTo(lastX, lastY, midX, midY);
+            modalCtx.stroke();
+            lastX = pos.x; lastY = pos.y;
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                modalCtx.lineTo(lastX, lastY);
+                modalCtx.stroke();
+                isDrawing = false;
+            }
+        }
+
+        modalCanvas.addEventListener('mousedown', startDrawing);
+        modalCanvas.addEventListener('mousemove', drawSmooth);
+        window.addEventListener('mouseup', stopDrawing);
+        modalCanvas.addEventListener('touchstart', startDrawing, { passive: false });
+        modalCanvas.addEventListener('touchmove', drawSmooth, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        function openSignatureModal(targetId) {
+            currentSigTarget = targetId;
+            const titles = { 1: "ช่างผู้ปฏิบัติงาน (ช่าง PM)", 2: "วิศวกรผู้ตรวจสอบ (Engineer)", 3: "ตัวแทนบริษัทผู้รับมอบงาน" };
+            document.getElementById('modalTitle').textContent = `🖊️ ลงลายมือชื่อ: ${titles[targetId]}`;
+            modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
+            
+            if (savedSignatures[targetId]) {
+                const img = new Image();
+                img.src = savedSignatures[targetId];
+                img.onload = () => modalCtx.drawImage(img, 0, 0);
+            }
+            sigModal.classList.add('active');
+        }
+
+        function closeSignatureModal() { sigModal.classList.remove('active'); currentSigTarget = null; }
+        function clearModalSignature() { modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height); }
+
+        function saveModalSignature() {
+            const blank = document.createElement('canvas');
+            blank.width = modalCanvas.width; blank.height = modalCanvas.height;
+            if (modalCanvas.toDataURL() === blank.toDataURL()) {
+                savedSignatures[currentSigTarget] = null;
+                document.getElementById(`sig-display-${currentSigTarget}`).classList.add('hidden');
+                document.getElementById(`sig-hint-${currentSigTarget}`).classList.remove('hidden');
+                document.getElementById(`sig-print-${currentSigTarget}`).src = '';
+            } else {
+                const dataUrl = modalCanvas.toDataURL();
+                savedSignatures[currentSigTarget] = dataUrl;
+                document.getElementById(`sig-display-${currentSigTarget}`).src = dataUrl;
+                document.getElementById(`sig-display-${currentSigTarget}`).classList.remove('hidden');
+                document.getElementById(`sig-hint-${currentSigTarget}`).classList.add('hidden');
+                document.getElementById(`sig-print-${currentSigTarget}`).src = dataUrl;
+            }
+            closeSignatureModal();
+            showToast("บันทึกภาพลายเซ็นเรียบร้อย");
+        }
+
+        // --- Radio Buttons Toggle ---
+        function initRadioToggles() {
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.dataset.checked = radio.checked ? "true" : "false";
+                radio.addEventListener('click', function() {
+                    const wasChecked = this.dataset.checked === "true";
+                    const groupName = this.name;
+                    if (wasChecked) {
+                        this.checked = false;
+                        this.dataset.checked = "false";
+                    } else {
+                        document.querySelectorAll(`input[name="${groupName}"]`).forEach(r => {
+                            r.dataset.checked = "false";
+                        });
+                        this.dataset.checked = "true";
+                    }
+                });
+            });
+        }
+
+        // --- LOCAL STORAGE ---
+        function saveCurrentData() {
+            const rNo = document.getElementById('reportNo').value || 'PM-' + Date.now();
+            const payload = {
+                systemType: document.getElementById('systemType').value,
+                systemTypeOther: document.getElementById('systemTypeOther').value,
+                project: document.getElementById('project').value,
+                customer: document.getElementById('customer').value,
+                customerCompany: document.getElementById('customerCompany').value,
+                location: document.getElementById('location').value,
+                timeCount: document.getElementById('timeCount').value,
+                reportNo: rNo, refDoc: document.getElementById('refDoc').value,
+                actionDate: document.getElementById('actionDate').value,
+                machineModel: document.getElementById('machineModel').value,
+                series: document.getElementById('series').value,
+                suggestions: document.getElementById('suggestions').value,
+                signName1: document.getElementById('signName1').value, signDate1: document.getElementById('signDate1').value,
+                signName2: document.getElementById('signName2').value, signDate2: document.getElementById('signDate2').value,
+                signName3: document.getElementById('signName3').value, signDate3: document.getElementById('signDate3').value,
+                statusRadio: {}, textValues: {}, sigs: savedSignatures, airflow: airflowValues
+            };
+
+            fields.forEach(f => {
+                const checked = document.querySelector(`input[name="st-${f}"]:checked`);
+                payload.statusRadio[f] = checked ? checked.value : '';
+            });
+            document.querySelectorAll('input[id^="val-"], input[id^="rem-"], select[id^="val-"]').forEach(i => payload.textValues[i.id] = i.value);
+
+            localStorage.setItem('ICE_PM_' + rNo, JSON.stringify(payload));
+            showToast(`💾 บันทึกรายงานใบงานที่ ${rNo} สำเร็จ!`);
+            renderHistoryMenu();
+        }
+
+        function renderHistoryMenu() {
+            const menu = document.getElementById('historySelect');
+            menu.innerHTML = '<option value="">-- เลือกรายงานเก่ามาแสดงผลหรือสั่งพิมพ์ --</option>';
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k.startsWith('ICE_PM_')) {
+                    const obj = JSON.parse(localStorage.getItem(k));
+                    const opt = document.createElement('option');
+                    opt.value = k; opt.textContent = `No: ${obj.reportNo} | ${obj.customer} (${obj.actionDate})`;
+                    menu.appendChild(opt);
+                }
+            }
+        }
+
+        function loadHistoryData() {
+            const k = document.getElementById('historySelect').value;
+            if (!k) {
+                showToast("กรุณาเลือกประวัติจากกล่องรายชื่อด้านซ้ายก่อนโหลดข้อมูลครับ", "info");
+                return;
+            }
+            const res = JSON.parse(localStorage.getItem(k));
+            
+            if (res.systemType) {
+                document.getElementById('systemType').value = res.systemType;
+                document.getElementById('systemTypeOther').value = res.systemTypeOther || res.systemType;
+                if (res.systemType === 'Other') {
+                    document.getElementById('systemTypeOther').classList.remove('hidden');
+                } else {
+                    document.getElementById('systemTypeOther').classList.add('hidden');
+                }
+            }
+
+            ['project','customer','customerCompany','location','timeCount','reportNo','refDoc','actionDate','machineModel','series','suggestions',
+             'signName1','signDate1','signName2','signDate2','signName3','signDate3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = res[id] !== undefined ? res[id] : '';
+            });
+
+            document.getElementById('page2ReportNo').textContent = res.reportNo || '';
+
+            document.querySelectorAll('input[type="radio"]').forEach(r => {
+                r.checked = false;
+                r.dataset.checked = "false";
+            });
+            if (res.statusRadio) Object.keys(res.statusRadio).forEach(f => {
+                const val = res.statusRadio[f];
+                if (val) {
+                    const r = document.querySelector(`input[name="st-${f}"][value="${val}"]`);
+                    if (r) {
+                        r.checked = true;
+                        r.dataset.checked = "true";
+                    }
+                }
+            });
+
+            if (res.textValues) Object.keys(res.textValues).forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = res.textValues[id];
+            });
+
+            if (res.airflow) {
+                if (res.airflow.length > 0 && typeof res.airflow[0] === 'string') {
+                    airflowValues = res.airflow.map((val, idx) => {
+                        let type = 'SA';
+                        if (idx === 1) type = 'RA';
+                        if (idx === 2) type = 'EA';
+                        if (idx > 2) type = 'Other';
+                        return { type: type, customType: type === 'Other' ? `จุดที่ ${idx+1}` : '', value: val };
+                    });
+                } else {
+                    airflowValues = res.airflow;
+                }
+            } else {
+                airflowValues = [
+                    { type: 'SA', customType: '', value: '' },
+                    { type: 'RA', customType: '', value: '' },
+                    { type: 'EA', customType: '', value: '' }
+                ];
+            }
+            renderAirflowSummaryDisplay();
+            
+            savedSignatures = res.sigs || { 1: null, 2: null, 3: null };
+            [1, 2, 3].forEach(id => {
+                const url = savedSignatures[id];
+                const disp = document.getElementById(`sig-display-${id}`);
+                const hint = document.getElementById(`sig-hint-${id}`);
+                const prnt = document.getElementById(`sig-print-${id}`);
+                if (url) {
+                    disp.src = url; disp.classList.remove('hidden'); hint.classList.add('hidden'); prnt.src = url;
+                } else {
+                    disp.classList.add('hidden'); hint.classList.remove('hidden'); prnt.src = '';
+                }
+            });
+            showToast('📂 โหลดประวัติใบรายงานเลขที่ ' + res.reportNo + ' เรียบร้อยแล้วครับ');
+        }
+
+        function triggerClearForm() {
+            showConfirm('🧹 คุณต้องการล้างข้อมูลสถานะและการตรวจสอบทั้งหมดเพื่อเปิดใบงานห้องใหม่ใช่หรือไม่?', () => { clearForm(); });
+        }
+
+        function clearForm() {
+            document.getElementById('systemType').value = 'Negative Pressure Room';
+            document.getElementById('systemTypeOther').value = 'Negative Pressure Room';
+            document.getElementById('systemTypeOther').classList.add('hidden');
+
+            document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"]').forEach(i => {
+                // คงข้อมูล Project พื้นฐานไว้ แต่จะเคลียร์ "ชื่อบริษัทลูกค้าด้านล่าง" (customerCompany) เสมอ
+                if (['project', 'customer', 'location', 'timeCount', 'systemTypeOther'].includes(i.id)) return;
+                if (i.id.startsWith('signDate') || i.id === 'actionDate') i.valueAsDate = new Date();
+                else i.value = '';
+            });
+
+            document.getElementById('page2ReportNo').textContent = '';
+            document.getElementById('suggestions').value = '';
+
+            document.querySelectorAll('input[type="radio"]').forEach(r => {
+                r.checked = false;
+                r.dataset.checked = "false";
+            });
+
+            airflowValues = [
+                { type: 'SA', customType: '', value: '' },
+                { type: 'RA', customType: '', value: '' },
+                { type: 'EA', customType: '', value: '' }
+            ];
+            document.getElementById('val-8_airflow').value = '0';
+            renderAirflowSummaryDisplay();
+
+            document.querySelectorAll('select[id^="val-"]').forEach(s => s.value = '');
+            
+            savedSignatures = { 1: null, 2: null, 3: null };
+            [1, 2, 3].forEach(id => {
+                document.getElementById(`sig-display-${id}`).classList.add('hidden');
+                document.getElementById(`sig-hint-${id}`).classList.remove('hidden');
+                document.getElementById(`sig-print-${id}`).src = '';
+            });
+
+            showToast("ล้างข้อมูลช่องการตรวจวัดและลายเซ็นเรียบร้อยแล้ว");
+        }
+
+        function triggerClearStorage() {
+            showConfirm('🚨 คุณแน่ใจที่จะล้างฐานข้อมูลรายงานของเครื่องนี้ถาวรใช่ไหม?', () => { clearAllStorage(); });
+        }
+
+        function clearAllStorage() {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                if (localStorage.key(i).startsWith('ICE_PM_')) localStorage.removeItem(localStorage.key(i));
+            }
+            renderHistoryMenu(); 
+            showToast('ล้างคลังประวัติเรียบร้อยแล้ว');
+        }
+
+        // --- Export to Excel ---
+        function exportToExcel() {
+            const rNo = document.getElementById('reportNo').value || 'PM_Report';
+            const sysType = document.getElementById('systemType').value === 'Other' ? document.getElementById('systemTypeOther').value : document.getElementById('systemType').value;
+            
+            const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value : '';
+            const getRadio = (name) => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; };
+
+            let csv = "\uFEFF"; 
+            
+            csv += `INNOVATIVE CONSULTANT AND ENGINEERING CO.,LTD.,,,,,PREVENTIVE MAINTENANCE\n`;
+            csv += `บริษัท อินโนเวทีฟ คอนซัลแตนท์ แอนด์ เอ็นจิเนียริ่ง จำกัด,,,,,ประเภทห้อง (System): ${sysType}\n\n`;
+            
+            csv += `Project,${getVal('project')},,Report No,${getVal('reportNo')}\n`;
+            csv += `Customer,${getVal('customer')} (${getVal('customerCompany')}),,Ref. Doc No,${getVal('refDoc')}\n`;
+            csv += `Location,${getVal('location')},,Action Date,${getVal('actionDate')}\n`;
+            csv += `ครั้งที่ (No.),${getVal('timeCount')},,Machine Model,${getVal('machineModel')}\n`;
+            csv += `,,,Series / S/N,${getVal('series')}\n\n`;
+            
+            csv += "ลำดับ,รายการตรวจสอบ,ค่าที่วัดได้/การดำเนินการ,สถานะ (N/AB/F),หมายเหตุ (Remark)\n";
+            
+            let airflowValString = "";
+            airflowValues.forEach(v => {
+                if (v.value !== '') {
+                    const typeLabel = v.type === 'Other' ? (v.customType || 'Other') : v.type;
+                    airflowValString += `${typeLabel}: ${v.value} CFM | `;
+                }
+            });
+            if (airflowValString.endsWith(" | ")) airflowValString = airflowValString.slice(0, -3);
+            if (!airflowValString) airflowValString = "0 CFM";
+
+            const checkItems = [
+                { id: "1", desc: "ทำความสะอาดคอยล์เย็น AHU และคอยล์ร้อน CDU", valId: "val-1_action" },
+                { id: "2_1", desc: "ทำความสะอาด/เปลี่ยน - Prefilter", valId: "val-2_1_action" },
+                { id: "2_2", desc: "ทำความสะอาด/เปลี่ยน - Medium filter", valId: "val-2_2_action" },
+                { id: "2_3", desc: "ทำความสะอาด/เปลี่ยน - Hepafilter", valId: "val-2_3_action" },
+                { id: "3", desc: "ทำความสะอาดหน้ากริดหัวจ่าย", valId: "val-3_action" },
+                { id: "4", desc: "ตรวจสอบท่อหุ้มฉนวน ปลอกหุ้มฯ", valId: "val-4_action" },
+                { id: "5", desc: "ตรวจสอบการสั่นสะเทือนและเสียงดังผิดปกติของ AHU", valId: "val-5_action" },
+                { id: "6", desc: "ตรวจสอบขอบยางและซีลประตูห้อง", val: "เช็คซีลลมรั่ว" },
+                { id: "7", desc: "วัดอุณหภูมิและความชื้นสัมพัทธ์", val: `Temp: ${getVal('val-7_temp')} C, RH: ${getVal('val-7_rh')} %` },
+                { id: "8", desc: "ตรวจเช็คอัตราการไหลภายในห้อง", val: airflowValString },
+                { id: "9", desc: "วัดระดับแรงดันต่างของห้อง", val: `DP1: ${getVal('val-9_dp1')} Pa, DP2: ${getVal('val-9_dp2')} Pa` },
+                { id: "10", desc: "วัดค่าน้ำยาของเครื่องปรับอากาศ", val: `Suction: ${getVal('val-10_1')} PSI, Discharge: ${getVal('val-10_2')} PSI` },
+                { id: "11", desc: "ทดสอบการสั่งการระบบอุณหภูมิ", val: "ทดสอบ ตัด / ต่อ" }
+            ];
+
+            checkItems.forEach(it => {
+                const desc = it.desc.replace(/,/g, " ");
+                const val = (it.val || getVal(it.valId) || '').replace(/,/g, " ");
+                const radio = getRadio(`st-${it.id}`);
+                const remark = getVal(`rem-${it.id}`).replace(/,/g, " ");
+                csv += `${it.id},${desc},${val},${radio},${remark}\n`;
+            });
+
+            csv += "\n--- หมวดระบบไฟฟ้า (Electrical Measurement) ---\n";
+            csv += `12,AHU Input Voltage,L1-L2: ${getVal('val-12_1')}V | L2-L3: ${getVal('val-12_2')}V | L1-L3: ${getVal('val-12_3')}V | Ctrl: ${getVal('val-12_4')}V,,${getVal('rem-12').replace(/,/g, " ")}\n`;
+            csv += `13,AHU Input Current,Input L1: ${getVal('val-13_1')}A | L2: ${getVal('val-13_2')}A | L3: ${getVal('val-13_3')}A | Fan: ${getVal('val-13_4')}A | Heater: ${getVal('val-13_5')}A,,${getVal('rem-13').replace(/,/g, " ")}\n`;
+            csv += `14,CDU Input Voltage,L1-L2: ${getVal('val-14_1')}V | L2-L3: ${getVal('val-14_2')}V | L1-L3: ${getVal('val-14_3')}V | Ctrl: ${getVal('val-14_4')}V,,${getVal('rem-14').replace(/,/g, " ")}\n`;
+            csv += `15,CDU Input Current,Comp L1: ${getVal('val-15_1')}A | Comp L2: ${getVal('val-15_2')}A | Comp L3: ${getVal('val-15_3')}A | Fan: ${getVal('val-15_4')}A,,${getVal('rem-15').replace(/,/g, " ")}\n\n`;
+
+            csv += `ข้อเสนอแนะ / บันทึกการแก้ไข,${getVal('suggestions').replace(/[\r\n,]/g, " ")}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `${rNo}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast(`📊 ดาวน์โหลดรายงานในรูปแบบ CSV สำเร็จ!`, "success");
+        }
+
+        renderAirflowSummaryDisplay();
+        initRadioToggles();
+        renderHistoryMenu();
+    </script>
+</body>
+</html>
